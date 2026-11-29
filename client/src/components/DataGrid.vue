@@ -121,7 +121,7 @@ function onSpacePress({ target, repeat, shiftKey }: KeyboardEvent) {
       ref="containerRef"
       class="flex max-h-90 scrollbar-thin scrollbar-thumb-background-neutral scrollbar-track-background-default justify-center overflow-auto focus-visible:outline-hidden"
     >
-      <span v-if="computedHead.length === 0" class="text-red-600">
+      <span v-if="visibility.length === 0" class="text-red-600">
         ! No players selected !
       </span>
       <table
