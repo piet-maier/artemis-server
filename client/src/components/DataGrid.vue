@@ -9,8 +9,7 @@ import type { Data } from "@/type";
 import { turnIndicator } from "@/util/turnIndicator";
 import { ChevronDown } from "@lucide/vue";
 import { storeToRefs } from "pinia";
-import { computed, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { computed, ref } from "vue";
 
 const prop = defineProps<Data>();
 
@@ -30,28 +29,21 @@ const open = ref(false);
 
 const { data } = useGridStore();
 
-const route = useRoute();
-
 const computedHead = computed(() =>
   ordering.value.filter((id) => visibility.value.includes(id)),
 );
 
 const playersWithScore = computed(() =>
-  prop.head.filter((id) => prop.foot[id] !== null),
+  prop.head.filter(
+    (id) => prop.foot[id] !== null && prop.foot[id] !== undefined,
+  ),
 );
 
-watch(
-  playersWithScore,
-  (players) => {
-    const isLatestGame =
-      route.name === "grid-latest" || route.name === "chart-latest";
+const isEmptyGrid = computed(() => playersWithScore.value.length === 0);
 
-    if (!isLatestGame && players.length > 0) {
-      visibility.value = [...players];
-    }
-  },
-  { immediate: true },
-);
+if (!isEmptyGrid.value) {
+  visibility.value = [...playersWithScore.value];
+}
 
 useWindowEvent("click", (mouseEvent: MouseEvent) => {
   if (!menu.value?.contains(mouseEvent.target as HTMLElement)) {
