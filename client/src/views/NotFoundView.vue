@@ -31,7 +31,7 @@ function randomSrc() {
     </div>
     <img
       alt="cats"
-      class="h-150 cursor-help rounded-xl"
+      class="mb-16 h-150 cursor-help rounded-xl"
       :src="selectedSrc"
       @click="randomSrc"
     />
