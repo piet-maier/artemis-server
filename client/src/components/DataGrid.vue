@@ -33,11 +33,27 @@ const computedHead = computed(() =>
   ordering.value.filter((id) => visibility.value.includes(id)),
 );
 
+const playersWithScore = computed(() =>
+  prop.head.filter(
+    (id) => prop.foot[id] !== null && prop.foot[id] !== undefined,
+  ),
+);
+
+const isEmptyGrid = computed(() => playersWithScore.value.length === 0);
+
+if (!isEmptyGrid.value) {
+  visibility.value = [...playersWithScore.value];
+}
+
 useWindowEvent("click", (mouseEvent: MouseEvent) => {
   if (!menu.value?.contains(mouseEvent.target as HTMLElement)) {
     open.value = false;
   }
 });
+
+function showScoredPlayers() {
+  visibility.value = [...playersWithScore.value];
+}
 
 function onDrag(dataTransfer: DataTransfer, id: number) {
   dataTransfer.setData("text/plain", id.toString());
@@ -79,6 +95,46 @@ function onSpacePress({ target, repeat, shiftKey }: KeyboardEvent) {
     target.dispatchEvent(new Event("change"));
   }
 }
+
+function moveVertical(
+  event: KeyboardEvent,
+  rowIndex: number,
+  columnIndex: number,
+) {
+  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+    return;
+  }
+
+  event.preventDefault();
+
+  const tbody = (event.target as HTMLElement).closest("tbody");
+
+  if (!tbody) {
+    return;
+  }
+
+  const inputs = [...tbody.querySelectorAll<HTMLInputElement>("input")];
+
+  const rowCount = prop.body.length;
+
+  if (rowCount === 0) {
+    return;
+  }
+
+  const nextRow =
+    event.key === "ArrowDown"
+      ? (rowIndex + 1) % rowCount
+      : (rowIndex - 1 + rowCount) % rowCount;
+
+  const targetIndex = nextRow * computedHead.value.length + columnIndex;
+
+  const target = inputs[targetIndex];
+
+  if (target) {
+    target.focus();
+    target.select();
+  }
+}
 </script>
 
 <template>
@@ -104,6 +160,16 @@ function onSpacePress({ target, repeat, shiftKey }: KeyboardEvent) {
             v-if="open"
             class="absolute top-full right-0 z-10 mt-2 w-56 rounded-md border bg-background-default p-1"
           >
+            <button
+              class="w-full rounded-xs p-2 text-left transition-colors hover:bg-background-default-hover"
+              type="button"
+              @click="showScoredPlayers"
+            >
+              select players with score
+            </button>
+
+            <div class="my-1 border-t" />
+
             <CheckBox
               v-for="id in head"
               :key="id"
@@ -153,7 +219,7 @@ function onSpacePress({ target, repeat, shiftKey }: KeyboardEvent) {
             class="transition-colors hover:bg-background-default-hover"
           >
             <td
-              v-for="name in computedHead"
+              v-for="(name, column) in computedHead"
               :key="name"
               :class="[{ 'border-t': number !== 0 }, 'p-0']"
             >
@@ -170,6 +236,7 @@ function onSpacePress({ target, repeat, shiftKey }: KeyboardEvent) {
                     ($event.target as HTMLInputElement).value,
                   )
                 "
+                @keydown="moveVertical($event, number, column)"
               />
             </td>
           </tr>

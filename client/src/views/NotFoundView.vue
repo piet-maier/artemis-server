@@ -1,4 +1,5 @@
-<script lang="ts" setup>
+<script setup lang="ts">
+import { RouterLink } from "vue-router";
 import { ref } from "vue";
 const srcList = [
   "https://c.tenor.com/aGj-frNYMFEAAAAC/tenor.gif",
@@ -19,6 +20,7 @@ function randomSrc() {
   selectedSrc.value = next;
 }
 </script>
+
 <template>
   <div
     class="flex min-h-[calc(100dvh-117px)] flex-col items-center justify-center px-4 py-16 sm:min-h-[calc(100dvh-149px)] sm:px-6"
@@ -29,9 +31,16 @@ function randomSrc() {
     </div>
     <img
       alt="cats"
-      class="h-150 cursor-help rounded-xl"
+      class="mb-16 h-150 cursor-help rounded-xl"
       :src="selectedSrc"
       @click="randomSrc"
     />
+
+    <RouterLink
+      class="rounded-md border px-4 py-2 text-sm font-medium focus-ring transition-colors hover:bg-background-default-hover"
+      to="/"
+    >
+      Return to Homepage
+    </RouterLink>
   </div>
 </template>
