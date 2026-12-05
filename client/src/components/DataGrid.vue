@@ -160,16 +160,6 @@ function moveVertical(
             v-if="open"
             class="absolute top-full right-0 z-10 mt-2 w-56 rounded-md border bg-background-default p-1"
           >
-            <button
-              class="w-full rounded-xs p-2 text-left transition-colors hover:bg-background-default-hover"
-              type="button"
-              @click="showScoredPlayers"
-            >
-              select players with score
-            </button>
-
-            <div class="my-1 border-t" />
-
             <CheckBox
               v-for="id in head"
               :key="id"
