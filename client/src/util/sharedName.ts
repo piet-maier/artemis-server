@@ -13,7 +13,7 @@ export function fuseNames(names: string[]): string {
 
       return index === 0
         ? characters.slice(0, splitAt).join("")
-        : characters.slice(splitAt).join("") || characters.at(-1) || "";
+        : characters.slice(splitAt).join("") || characters[-1] || "";
     })
     .join("");
 }

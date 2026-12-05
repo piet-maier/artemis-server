@@ -68,7 +68,7 @@ const computedData = computed(() => {
         .sort((a, b) => a - b)
         .join(",");
 
-      const seed = `game:${currentGameId ?? "unknown"}:round:${x}:score:${score}:players:${playerIds}`;
+      const seed = `game:${currentGameId ?? "unknown"}:players:${playerIds}`;
 
       orderedPlayersByScore.set(score, seededShuffle(players, seed));
     }
